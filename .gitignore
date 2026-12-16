@@ -1,0 +1,11 @@
+# ความลับ — ห้ามอัปขึ้น Git
+.env
+
+# สถานะบอท + ล็อก
+seen_announcements.json
+seen_announcements.json.tmp
+bot.log
+
+# Python
+__pycache__/
+*.pyc
