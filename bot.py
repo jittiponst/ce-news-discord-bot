@@ -311,9 +311,44 @@ async def poll_loop(client, session) -> None:
         await asyncio.sleep(POLL_INTERVAL_SEC)
 
 
+def run_status() -> None:
+    """โหมดตรวจสอบ: แสดงการตั้งค่า + สถานะรันครั้งแรก (ไม่ต้องใช้ Discord)"""
+    print("=== การตั้งค่าที่อ่านได้ ===")
+    print(
+        "DISCORD_TOKEN      : "
+        + (f"ตั้งแล้ว ({len(DISCORD_TOKEN)} ตัวอักษร)" if DISCORD_TOKEN
+           else "!!! ยังไม่ได้ตั้ง !!!")
+    )
+    print(
+        "DISCORD_CHANNEL_ID : "
+        + (str(CHANNEL_ID) if CHANNEL_ID else "!!! ยังไม่ได้ตั้ง !!!")
+    )
+    print(f"SEND_ON_FIRST_RUN  : {SEND_ON_FIRST_RUN}")
+    print(f"POLL_INTERVAL      : {POLL_INTERVAL_SEC} วินาที")
+    print(f"STATE_FILE         : {STATE_FILE}")
+    print()
+    print("=== สถานะ 'รันครั้งแรก' ===")
+    if not STATE_FILE.exists():
+        print("-> ไม่มีไฟล์สถานะ: รอบถัดไปจะเป็น 'รันครั้งแรก'")
+        if SEND_ON_FIRST_RUN:
+            print("   + SEND_ON_FIRST_RUN=1 -> จะส่ง 10 ประกาศล่าสุดตอนรันครั้งแรก")
+        else:
+            print("   + SEND_ON_FIRST_RUN=0 -> จะไม่ส่งอะไรเลยตอนรันครั้งแรก (แค่จดสถานะ)")
+    else:
+        seen = load_seen_ids()
+        if seen is None:
+            print("!!! ไฟล์สถานะมีอยู่แต่อ่านไม่ได้ -> จะถูกนับเป็น 'รันครั้งแรก'")
+        else:
+            print(f"-> ไฟล์สถานะมีอยู่ (เคยเห็น {len(seen)} ID): ไม่ใช่รันครั้งแรก")
+            print("   => รอบนี้จะไม่ส่งประกาศเก่า (ส่งเฉพาะใหม่ที่ไม่เคยเห็น)")
+
+
 def main() -> None:
     if "--test" in sys.argv:
         run_test()
+        return
+    if "--status" in sys.argv:
+        run_status()
         return
 
     if discord is None:
